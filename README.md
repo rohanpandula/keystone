@@ -1,3 +1,15 @@
+# Keystone for a shared camera system
+
+I built this fork on [Colin Armstrong’s Keystone](https://github.com/seeARMS/keystone) because it already handles Protect adoption, search and event delivery. I wanted one place to tell whether a front camera was actually recording, share a panorama across several displays, and control where event images get processed. A connected bridge once kept serving repeated frames. That is why the dashboard checks the recording itself.
+
+The [Tower overlay](tower/README.md) adds a playable recording check, stream rates, local GPU recognition, optional outdoor caption routing with cost estimates, and a camera selector for an existing sleep logger. The physical AI Port can keep its cropped crossing view. Opening the dashboard uses the recorder or shared relay without a new camera connection.
+
+**Start with the [setup and update guide](tower/README.md).** The example uses fictional addresses and camera IDs. The fork keeps upstream code on `main` and the overlay on `codex/tower`. Docker tracks tested stable patch releases separately.
+
+---
+
+## Original Keystone README
+
 # Keystone
 
 **A free, virtual AI Key and AI Port for UniFi Protect.**

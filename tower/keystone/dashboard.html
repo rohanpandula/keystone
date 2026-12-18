@@ -1,0 +1,2136 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Keystone · Camera overview</title>
+  <link rel="icon" href="data:," />
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --ink: #172432;
+      --dim: #59697b;
+      --line: #dfe5ea;
+      --blue: #215cce;
+      --green: #067658;
+      --muted: #eef2f7;
+      --warn: #9b4b07;
+      --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font:
+        15px/1.48 -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body,
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+    body {
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      color: inherit;
+    }
+    button,
+    a {
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+    button {
+      border: 0;
+      background: none;
+      padding: 0;
+    }
+    button:disabled {
+      cursor: default;
+      opacity: 0.55;
+    }
+    button,
+    a,
+    input,
+    select {
+      transition:
+        background-color 0.15s,
+        color 0.15s;
+    }
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 3px solid #418afa;
+      outline-offset: 3px;
+    }
+    svg {
+      display: block;
+    }
+    svg.ico {
+      width: 18px;
+      height: 18px;
+      flex: none;
+    }
+    header {
+      background: white;
+      border-bottom: 1px solid var(--line);
+    }
+    .wrap {
+      width: min(1216px, 92%);
+      margin: auto;
+    }
+    .flex,
+    .btn,
+    .brand,
+    .tab,
+    .pill,
+    .link,
+    .name,
+    .leg,
+    .data,
+    .row,
+    .route,
+    .foot {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .between,
+    .row,
+    .data,
+    .foot {
+      justify-content: space-between;
+    }
+    .brand {
+      font-size: 21px;
+      font-weight: 690;
+      letter-spacing: -0.8px;
+    }
+    .brand svg {
+      width: 31px;
+      height: 31px;
+    }
+    nav {
+      display: flex;
+      gap: 26px;
+      margin-right: auto;
+      margin-left: 36px;
+    }
+    .tab {
+      height: 68px;
+      color: var(--dim);
+      font-weight: 510;
+      border-bottom: 3px solid transparent;
+      padding: 3px 1px 0;
+      font-size: 14px;
+    }
+    .tab.active,
+    .tab:hover,
+    .link:hover {
+      color: var(--blue);
+      border-color: currentColor;
+    }
+    .link {
+      font-size: 14px;
+      font-weight: 540;
+      color: var(--blue);
+      min-height: 40px;
+      gap: 6px;
+    }
+    .link .ico {
+      width: 15px;
+    }
+    .sub,
+    small,
+    .foot {
+      font-size: 13px;
+      color: var(--dim);
+    }
+    .title {
+      padding: 30px 0 22px;
+      gap: 18px;
+    }
+    h1 {
+      font-size: clamp(26px, 3vw, 34px);
+      font-weight: 640;
+      letter-spacing: -1.2px;
+      line-height: 1.16;
+    }
+    h2 {
+      font-size: 18px;
+      letter-spacing: -0.45px;
+      font-weight: 620;
+    }
+    h3 {
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .btn,
+    input,
+    select {
+      border: 1px solid #ced6e0;
+      background: white;
+      border-radius: 9px;
+      min-height: 42px;
+      padding: 8px 14px;
+      font-weight: 550;
+      font-size: 14px;
+      justify-content: center;
+    }
+    .btn:hover:not(:disabled),
+    .row:hover {
+      background: #f5f8fc;
+    }
+    .btn.square {
+      padding: 0;
+      width: 42px;
+    }
+    .btn.primary {
+      background: var(--blue);
+      color: white;
+      border-color: var(--blue);
+    }
+    .btn.primary:hover:not(:disabled) {
+      background: #16449d;
+    }
+    .pill {
+      width: max-content;
+      display: inline-flex;
+      gap: 7px;
+      color: var(--green);
+      background: #e6f6ef;
+      border-radius: 20px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 590;
+      white-space: nowrap;
+    }
+    .pill:before,
+    .dot {
+      content: "";
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      background: currentColor;
+      border-radius: 100%;
+      flex: none;
+    }
+    .warn {
+      color: var(--warn);
+      background: #fff1d9;
+    }
+    .neutral {
+      background: #edf1f5;
+      color: var(--dim);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.8fr) minmax(320px, 1fr);
+      gap: 20px;
+    }
+    .card {
+      min-width: 0;
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 17px;
+      box-shadow: 0 2px 3px #17243203;
+      overflow: hidden;
+    }
+    .pad {
+      padding: 22px 24px;
+    }
+    .cardhead {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 18px 24px 14px;
+    }
+    .label {
+      font-size: 11px;
+      font-weight: 625;
+      letter-spacing: 1.3px;
+      text-transform: uppercase;
+      color: var(--dim);
+    }
+    .hero {
+      position: relative;
+      isolation: isolate;
+      background: #102942;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      border: 0;
+    }
+    .hero .label,
+    .hero .sub {
+      color: #bdd2e5;
+    }
+    .hero .label {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .hero .pill {
+      color: #8df2cc;
+      background: #15483f;
+    }
+    .hero .warn {
+      color: #ffdfa2;
+      background: #573f24;
+    }
+    .hero .neutral {
+      color: #c6dbef;
+      background: #274660;
+    }
+    .hero h2 {
+      font-size: clamp(25px, 2.6vw, 34px);
+      letter-spacing: -1.1px;
+      line-height: 1.18;
+      margin: 15px 0 8px;
+    }
+    .hero .btn {
+      color: #142d45;
+      border: 0;
+      min-height: 42px;
+    }
+    .hero section {
+      display: grid;
+      grid-template-columns: minmax(180px, 0.83fr) minmax(0, 1.4fr);
+      align-items: center;
+      gap: 24px;
+      padding: 24px;
+      flex: 1;
+    }
+    .hero h2 {
+      margin: 0 0 12px;
+    }
+    .hero .btn {
+      margin-top: 18px;
+    }
+    .hero figure {
+      margin: 0;
+      min-width: 0;
+    }
+    .hero figcaption {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #d5e4f3;
+      font-size: 12px;
+    }
+    .hero figcaption .ico {
+      width: 14px;
+      height: 14px;
+    }
+    .hero video,
+    .unavailableClip {
+      width: 100%;
+      aspect-ratio: 16/9;
+      display: block;
+      background: #091b2d;
+      border-radius: 10px;
+      object-fit: contain;
+    }
+    .hero video:focus-visible {
+      outline: 2px solid white;
+      outline-offset: 3px;
+    }
+    .unavailableClip {
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 14px;
+      color: #d6e5f4;
+      font-size: 14px;
+    }
+    .herofooter {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      padding: 17px 0;
+      background: #0c2237;
+      border-top: 1px solid #ffffff24;
+    }
+    .herofooter > div {
+      padding: 0 22px;
+    }
+    .herofooter > div + div {
+      border-left: 1px solid #ffffff24;
+    }
+    .herofooter small {
+      font-size: 13px;
+      color: #c2d9ea;
+    }
+    .herofooter b {
+      font-weight: 590;
+      display: block;
+      margin-top: 4px;
+      font-size: 20px;
+      letter-spacing: -0.4px;
+    }
+    .herofooter b small {
+      font-weight: 450;
+      letter-spacing: 0;
+    }
+    @media (max-width: 1000px) {
+      .hero section {
+        padding: 18px;
+        gap: 14px;
+        grid-template-columns: minmax(160px, 0.9fr) minmax(0, 1.2fr);
+      }
+      .herofooter > div {
+        padding: 0 12px;
+      }
+    }
+    @media (max-width: 520px) {
+      .hero section {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 16px;
+      }
+      .hero section > div {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 8px;
+        align-items: center;
+      }
+      .hero h2 {
+        margin: 0;
+      }
+      .hero .btn {
+        grid-column: 1/-1;
+        grid-row: 3;
+        margin: 0;
+        justify-content: center;
+      }
+      .hero .sub {
+        grid-column: 1/-1;
+      }
+      .herofooter > div {
+        padding: 0 9px;
+      }
+      .herofooter small {
+        font-size: 11px;
+      }
+      .herofooter b {
+        font-size: 16px;
+      }
+    }
+    .route {
+      padding: 13px 0;
+      gap: 12px;
+    }
+    .route + .route {
+      border-top: 1px solid #edf0f4;
+    }
+    .route .name {
+      flex: 1;
+    }
+    .route b {
+      display: block;
+      font-size: 14px;
+      font-weight: 590;
+    }
+    .route .sub {
+      margin-top: 2px;
+    }
+    .mark {
+      height: 37px;
+      width: 37px;
+      display: grid;
+      place-items: center;
+      background: #eef3fb;
+      color: #2e5e9e;
+      border-radius: 10px;
+      flex: none;
+    }
+    .routes {
+      padding: 0 23px 9px;
+    }
+    .routeCard .cardhead {
+      padding-bottom: 5px;
+    }
+    .row {
+      padding: 12px 24px;
+      min-height: 60px;
+      border-top: 1px solid #ecf0f4;
+      width: 100%;
+      text-align: left;
+      font-size: 14px;
+    }
+    .row .name {
+      font-weight: 540;
+    }
+    .activity {
+      display: grid;
+      grid-template-columns: minmax(180px, 1.4fr) minmax(85px, 1fr) 64px 88px;
+      gap: 14px;
+    }
+    .col {
+      text-align: right;
+    }
+    .bar {
+      height: 26px;
+      display: flex;
+      align-items: flex-end;
+      gap: 3px;
+    }
+    .bar i {
+      flex: 1;
+      height: 3px;
+      background: #dde5ed;
+      border-radius: 2px;
+    }
+    .bar i.used {
+      background: #447fe4;
+    }
+    .rowhead {
+      background: #f9fafc;
+      min-height: auto;
+      padding: 10px 24px;
+      border-top: 1px solid var(--line);
+      font-size: 12px;
+      color: var(--dim);
+    }
+    .activity .mark {
+      width: 30px;
+      height: 30px;
+      color: #627489;
+      background: #f1f4f8;
+      border-radius: 8px;
+    }
+    .leg {
+      font-size: 13px;
+      color: var(--dim);
+      gap: 6px;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 14px 0;
+    }
+    .value {
+      font-size: 29px;
+      font-weight: 570;
+      letter-spacing: -1px;
+      line-height: 1.3;
+    }
+    hr {
+      border: 0;
+      border-top: 1px solid var(--line);
+      margin: 18px 0;
+    }
+    .data {
+      font-size: 14px;
+      min-height: 36px;
+      gap: 20px;
+    }
+    .data > span:first-child {
+      color: var(--dim);
+    }
+    .data strong {
+      font-weight: 560;
+      text-align: right;
+    }
+    .foot {
+      gap: 12px;
+      margin: 23px auto 34px;
+      flex-wrap: wrap;
+    }
+    .notice {
+      padding: 12px 18px;
+      border-radius: 10px;
+      margin: 0 0 18px;
+      font-size: 14px;
+    }
+    .error {
+      color: #913921;
+      background: #ffece7;
+    }
+    .break {
+      overflow-wrap: anywhere;
+    }
+    .full {
+      grid-column: 1/-1;
+    }
+    .right {
+      text-align: right;
+    }
+    .empty {
+      padding: 44px 20px;
+      text-align: center;
+      color: var(--dim);
+    }
+    .space {
+      margin-top: 18px;
+    }
+    .filters {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 18px 22px;
+    }
+    .filters input {
+      flex: 1;
+      min-width: 170px;
+      font-weight: 400;
+    }
+    .filters select {
+      max-width: 100%;
+    }
+    .results {
+      border-top: 1px solid var(--line);
+      padding: 17px 24px;
+      display: grid;
+      grid-template-columns: 170px 1fr 110px;
+      gap: 16px;
+      align-items: start;
+      font-size: 14px;
+    }
+    .results h3 {
+      font-size: 14px;
+    }
+    .results p {
+      overflow-wrap: anywhere;
+      line-height: 1.55;
+    }
+    .results time {
+      font-size: 12px;
+      color: var(--dim);
+    }
+    .pager {
+      border-top: 1px solid var(--line);
+      padding: 14px 24px;
+    }
+    .info {
+      font-size: 14px;
+      color: var(--dim);
+      margin-top: 8px;
+    }
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .archivebox {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .counter {
+      padding: 15px 0;
+    }
+    .counter .value {
+      margin: 5px 0 2px;
+    }
+    .mini {
+      color: #4d6076;
+      font-size: 13px;
+    }
+    .inline {
+      display: inline-flex;
+    }
+    .foot .link {
+      color: var(--dim);
+    }
+    [hidden] {
+      display: none !important;
+    }
+    @media (max-width: 1000px) {
+      .wrap {
+        width: 94%;
+      }
+      .grid {
+        grid-template-columns: minmax(0, 1.55fr) minmax(284px, 1fr);
+        gap: 14px;
+      }
+      .activity {
+        grid-template-columns: 1fr 66px 72px;
+      }
+      .activity > *:nth-child(2) {
+        display: none;
+      }
+      .pad {
+        padding: 20px;
+      }
+      .cardhead,
+      .routes,
+      .row {
+        padding-inline: 18px;
+      }
+      nav {
+        margin-left: 20px;
+        gap: 16px;
+      }
+      .tab {
+        font-size: 13px;
+      }
+      .route .mark {
+        display: none;
+      }
+    }
+    @media (max-width: 760px) {
+      .wrap {
+        width: calc(100% - 30px);
+      }
+      header .wrap {
+        flex-wrap: wrap;
+        padding-top: 14px;
+        gap: 4px;
+      }
+      nav {
+        order: 3;
+        width: 100%;
+        margin: auto;
+        justify-content: space-between;
+        gap: 6px;
+      }
+      .tab {
+        height: 50px;
+        font-size: 14px;
+      }
+      .grid {
+        display: flex;
+        flex-direction: column;
+      }
+      .title {
+        padding: 22px 0 17px;
+        gap: 8px;
+      }
+      .title .sub {
+        display: none;
+      }
+      .route .mark {
+        display: grid;
+      }
+      .row,
+      .rowhead,
+      .pad,
+      .cardhead,
+      .results,
+      .filters,
+      .pager,
+      .routes {
+        padding-inline: 16px;
+      }
+      .activity {
+        grid-template-columns: 1fr 48px 70px;
+        gap: 6px;
+      }
+      .activity .mark {
+        display: none;
+      }
+      .activity .name {
+        line-height: 1.3;
+      }
+      .results {
+        grid-template-columns: 1fr auto;
+        gap: 8px;
+      }
+      .results p {
+        grid-area: 2/1/3/3;
+      }
+      .filters input,
+      .filters select {
+        width: 100%;
+        font-size: 16px;
+      }
+      .filters input {
+        flex-basis: 65%;
+      }
+      .btn,
+      select,
+      input {
+        min-height: 44px;
+      }
+      .foot {
+        font-size: 12px;
+      }
+      .hero h2 {
+        font-size: 26px;
+      }
+      .foot .link {
+        font-size: 13px;
+      }
+      .data {
+        font-size: 13px;
+      }
+      .archivebox {
+        gap: 12px;
+      }
+      .title h1 {
+        font-size: 26px;
+      }
+      .title .pill {
+        font-size: 11px;
+      }
+      .title .flex {
+        gap: 6px;
+      }
+    }
+    @media (max-width: 400px) {
+      .hero h2 {
+        font-size: 23px;
+      }
+      .title .pill {
+        display: none;
+      }
+      .tab {
+        font-size: 13px;
+      }
+      .data {
+        gap: 10px;
+      }
+      .brand {
+        font-size: 19px;
+      }
+      .cardhead h2 {
+        font-size: 16px;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        transition: none !important;
+      }
+    }
+    .usage {
+      display: grid;
+      grid-template-columns: 1.85fr 1fr 1fr 1fr auto;
+      gap: 20px;
+      align-items: center;
+      padding: 19px 24px;
+    }
+    .usage b {
+      font-size: 23px;
+      font-weight: 590;
+      letter-spacing: -0.6px;
+    }
+    .usageTitle .flex {
+      flex-wrap: wrap;
+      gap: 6px 12px;
+    }
+    .usageTitle .sub {
+      margin-top: 4px;
+    }
+    @media (max-width: 980px) {
+      .usage {
+        grid-template-columns: 1.4fr 1fr 1fr 1fr;
+        gap: 12px 14px;
+      }
+      .usage .link {
+        grid-column: 1/-1;
+        min-height: 32px;
+      }
+    }
+    @media (max-width: 760px) {
+      .usage {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        padding: 16px;
+        gap: 12px 8px;
+      }
+      .usageTitle {
+        grid-column: 1/-1;
+      }
+      .usage .sub {
+        font-size: 12px;
+      }
+      .usage b {
+        font-size: 20px;
+      }
+      .usage .link {
+        min-height: 40px;
+      }
+      .usageTitle h2 {
+        font-size: 17px;
+      }
+    }
+
+    .night {
+      isolation: isolate;
+      position: relative;
+      background: #162f4c;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 0;
+    }
+    .nightbody {
+      padding: 32px 28px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    .nightbody .label,
+    .night .sub,
+    .nightbody p {
+      color: #c7dbed;
+    }
+    .nightbody h2 {
+      font-weight: 580;
+      letter-spacing: -1.2px;
+      font-size: clamp(26px, 3vw, 38px);
+      margin: 10px 0 2px;
+    }
+    .nightbody p {
+      font-size: 14px;
+      max-width: 65%;
+    }
+    .nightbottom {
+      background: #09203880;
+      padding: 18px 26px;
+      border-top: 1px solid #ffffff24;
+    }
+    .moon {
+      width: 40%;
+      position: absolute;
+      right: 1%;
+      top: 2%;
+      height: 76%;
+      z-index: -1;
+    }
+    #elapsed {
+      font-size: clamp(38px, 5vw, 58px);
+      line-height: 1.05;
+      margin-bottom: 10px;
+      letter-spacing: -1.2px;
+    }
+    .sleepInfo {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 19px 24px;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .sleepInfo strong {
+      font-size: 20px;
+    }
+    .sleepGrid .notice {
+      margin: 0;
+    }
+    .success {
+      background: #e6f6ef;
+      color: #096748;
+    }
+    .sleepchart {
+      padding: 6px 24px 20px;
+    }
+    .sleepchart b {
+      font-size: 24px;
+      letter-spacing: -0.55px;
+    }
+    .track {
+      height: 32px;
+      position: relative;
+      border-radius: 7px;
+      background: repeating-linear-gradient(
+        to right,
+        #e9eef5 0 calc(100% / 24 - 2px),
+        #fff calc(100% / 24 - 2px) calc(100% / 24)
+      );
+      overflow: hidden;
+      margin: 12px 0 6px;
+    }
+    .track i {
+      height: 100%;
+      position: absolute;
+      background: #416dcb;
+      border-radius: 4px;
+    }
+    .nap {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr 0.35fr;
+    }
+    .nap strong {
+      text-align: right;
+    }
+    .confirmSwitch p {
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+    @media (max-width: 950px) {
+      .sleepGrid {
+        grid-template-columns: 1.3fr 1fr;
+      }
+      .sleepGrid .btn {
+        padding-inline: 9px;
+      }
+      .moon {
+        width: 39%;
+        top: 0;
+      }
+      .nightbody p {
+        max-width: 62%;
+      }
+      .nightbody h2 {
+        max-width: 66%;
+      }
+      nav {
+        gap: 12px;
+      }
+    }
+    @media (max-width: 760px) {
+      .sleepInfo {
+        padding: 16px;
+        gap: 10px;
+      }
+      .sleepInfo > div:first-child {
+        width: 100%;
+      }
+      .nightbody {
+        padding: 26px 18px;
+        min-height: 190px;
+      }
+      .nightbottom {
+        padding: 15px 18px;
+      }
+      .moon {
+        right: 0;
+        width: 41%;
+      }
+      .nap {
+        grid-template-columns: 1fr auto;
+        gap: 3px;
+      }
+      .nap .sub {
+        grid-area: 2 / 1 / 3 / 3;
+      }
+      .nap .mark {
+        display: none;
+      }
+      .sleepchart {
+        padding-inline: 16px;
+      }
+      .sleepchart .sub {
+        font-size: 11px;
+      }
+      nav {
+        gap: 6px;
+      }
+      .tab {
+        font-size: 13px;
+      }
+    }
+    @media (max-width: 370px) {
+      .tab {
+        font-size: 12px;
+      }
+      nav {
+        overflow: auto;
+      }
+      .sleepGrid .cardhead .sub {
+        max-width: 45%;
+        text-align: right;
+      }
+      .nightbottom {
+        gap: 5px;
+      }
+      .nightbottom .pill {
+        font-size: 11px;
+      }
+    }
+  </style>
+  <header>
+    <div class="wrap flex between">
+      <a class="brand" href="#overview"
+        ><svg viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="9" fill="#215cce" />
+          <path fill="white" d="M7 7h5v18H7zm7 7L21 7h6l-9 9 9 9h-6l-7-7z" /></svg
+        >Keystone</a
+      >
+      <nav aria-label="Pages">
+        <a href="#overview" class="tab">Overview</a><a href="#events" class="tab">Events</a
+        ><a href="#recognition" class="tab">Recognition</a><a href="#sleep" class="tab">Sleep</a
+        ><a href="#system" class="tab">System</a>
+      </nav>
+      <a class="link" href="/classic" target="_blank" rel="noopener"
+        >Original UI
+        <svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7">
+          <path d="M5 15 15 5M5 5h10v10" /></svg
+      ></a>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="flex between title">
+      <h1 id="heading">Camera overview</h1>
+      <div class="flex">
+        <span id="clock" class="sub"></span><span id="connected" class="pill neutral">Connecting</span
+        ><button
+          class="btn square"
+          title="Refresh routes, counters and activity"
+          aria-label="Refresh dashboard"
+          id="refresh"
+        >
+          <svg class="ico" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path d="M20 10a8 8 0 1 0-.6 6M20 4v6h-6" />
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div id="error" role="status" class="notice error" hidden></div>
+    <div id="body"><div class="card empty">Reading camera activity from Tower…</div></div>
+    <div class="foot">
+      <span>Keystone on Tower &nbsp;·&nbsp; Local dashboard</span
+      ><a href="#system" class="link">Processing &amp; privacy</a>
+    </div>
+  </main>
+  <script>
+    "use strict";
+    const $ = (s) => document.querySelector(s),
+      esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+    const num = (n) => (Number.isFinite(n) ? n.toLocaleString("en-US") : "—");
+    const when = (ms, date = false) =>
+      ms
+        ? new Date(ms).toLocaleString("en-US", {
+            ...(date ? { month: "short", day: "numeric" } : {}),
+            hour: "numeric",
+            minute: "2-digit",
+            second: date ? undefined : "2-digit",
+          })
+        : "—";
+    const ago = (ms) => {
+      if (!ms) return "—";
+      let m = Math.max(0, Math.floor((Date.now() - ms) / 60000));
+      return m === 0 ? "Just now" : m < 60 ? m + " min" : Math.floor(m / 60) + " hr";
+    };
+    const icons = {
+      camera: "M3 5h13v14H3z M16 10l5-3v10l-5-3",
+      bell: "M6 17V8a6 6 0 0 1 12 0v9l2 2H4z M10 22h4 M12 6v4",
+      cpu: "M5 5h14v14H5z M9 9h6v6H9z M9 2v3m6-3v3m-6 14v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3",
+      screen: "M3 4h18v13H3z M8 21h8m-4-4v4",
+      arrow: "M4 12h16m-7-7 7 7-7 7",
+      scan: "M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5m1-3h16",
+      port: "M3 5h18v14H3z M6 9h12v5H6z M9 14v2m6-2v2",
+      clock: "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M12 7v5l4 2",
+      face: "M3 8V3h5m8 0h5v5m0 8v5h-5M8 21H3v-5m5-7v2m8-2v2m-7 4q3 3 6 0",
+      plate: "M2 5h20v14H2zM6 10v4m4-4v4m4-4v4m4-4v4",
+    };
+    const icon = (k) =>
+      '<svg aria-hidden="true" class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="' +
+      icons[k] +
+      '"/></svg>';
+    const mark = (k) => '<span class="mark">' + icon(k) + "</span>",
+      pill = (t, c = "") => '<span class="pill ' + c + '">' + esc(t) + "</span>";
+    const yes = (v, y = "Ready", n = "Offline") =>
+      v == null ? pill("Unknown", "neutral") : v ? pill(y) : pill(n, "warn");
+    const link = (hash, text) =>
+      '<a class="link" href="#' + hash + '">' + text + icon("arrow") + "</a>";
+    const data = (k, v) => '<div class="data"><span>' + k + "</span><strong>" + v + "</strong></div>";
+    const metric = (v, t) =>
+      '<div><div class="value">' + num(v) + '</div><div class="sub">' + t + "</div></div>";
+    const card = (title, content) =>
+      '<section class="card pad"><h2>' + title + "</h2>" + content + "</section>";
+    let summary,
+      status,
+      sample,
+      sampling = false,
+      refreshing = false,
+      connected = false,
+      requestId = 0;
+    const params = () => new URLSearchParams(location.hash.split("?")[1]),
+      page = () => location.hash.slice(1).split("?")[0] || "overview";
+    const names = {
+      overview: "Camera overview",
+      events: "Events",
+      recognition: "Recognition",
+      system: "System",
+      sleep: "Sleep",
+    };
+    async function read(url, timeout = 20000) {
+      const r = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(timeout) });
+      if (!r.ok) throw Error("Request failed");
+      return r.json();
+    }
+    function hero() {
+      const state = sample?.state,
+        old = sample?.older,
+        stale = !!sample?.checked && Date.now() - sample.checked > 420000,
+        checking = sampling && !sample,
+        good = state === "changing" && !old && !stale;
+      const label = checking
+        ? "Checking…"
+        : stale
+          ? "Expired"
+          : state === "frozen"
+            ? "Frozen"
+            : state === "repeating"
+              ? "Repeated frames"
+              : old
+                ? "Older sample"
+                : good
+                  ? "Moving"
+                  : "Unverified";
+      const detail = checking
+        ? "Reading a saved clip from Protect…"
+        : sample?.relayAt
+          ? "Protect recording unavailable. Showing the shared relay."
+          : state === "missing"
+            ? "Protect could not export either recording window."
+            : sample?.frames
+              ? (old ? "Recent clip unavailable. " : "") +
+                num(sample.unique) +
+                " of " +
+                num(sample.frames) +
+                " keyframes were distinct."
+              : "Recording unavailable. Try checking again.";
+      const media =
+        sample?.clip && /^[A-Za-z0-9+/]+=*$/.test(sample.clip)
+          ? '<video id="frontSample" aria-label="Front camera sample" controls muted playsinline preload="auto" src="data:video/mp4;base64,' +
+            sample.clip +
+            '"></video>'
+          : '<div class="unavailableClip">' +
+            (checking ? "Loading recording…" : "No preview available") +
+            "</div>";
+      const feeds = ["Panorama", "AI Port crop", "Nest Hub"]
+        .map((name, i) => {
+          const rate = summary.routes?.mbps?.[i];
+          return (
+            "<div><small>" +
+            name +
+            "</small><b>" +
+            (Number.isFinite(rate) ? rate.toFixed(1) + " <small>Mb/s</small>" : "—") +
+            "</b></div>"
+          );
+        })
+        .join("");
+      return (
+        '<section class="hero card" aria-label="Front camera recording check"><section><div><h2>Front camera</h2>' +
+        pill(label, good ? "" : checking ? "neutral" : "warn") +
+        '<p class="sub" style="margin-top:8px">' +
+        detail +
+        '</p><button id="probe" class="btn" title="Check recorded keyframes on Tower" ' +
+        (sampling ? "disabled" : "") +
+        ">" +
+        icon("scan") +
+        (sampling ? "Checking…" : "Check recording") +
+        "</button></div><figure>" +
+        media +
+        "<figcaption>" +
+        icon("clock") +
+        (sample?.relayAt
+          ? "Relay preview · " + when(sample.relayAt, true)
+          : sample?.sample
+            ? "Protect crop · " + when(sample.sample, true)
+            : "Protect · Recorded video") +
+        '</figcaption></figure></section><div class="herofooter" aria-label="Sampled relay input rates">' +
+        feeds +
+        "</div></section>"
+      );
+    }
+    function gpuStatus() {
+      const sessions = Object.entries(status.inference || {}).filter(([k]) => /^(face|lpr):/.test(k));
+      const active = sessions.filter(([, v]) => v.provider === "CUDAExecutionProvider").length;
+      return !sessions.length
+        ? "Unknown"
+        : active === sessions.length
+          ? "A4000"
+          : active
+            ? "Mixed"
+            : "CPU";
+    }
+    function routes() {
+      const r = summary.routes;
+      const route = (ic, title, sub, chip) =>
+        '<div class="route">' +
+        mark(ic) +
+        '<div style="flex:1"><b>' +
+        title +
+        '</b><div class="sub">' +
+        sub +
+        "</div></div>" +
+        chip +
+        "</div>";
+      return (
+        '<section class="card routeCard"><div class="cardhead"><h2>Video routes</h2>' +
+        link("system", "Details") +
+        '</div><div class="routes">' +
+        route(
+          "cpu",
+          r.fromProtect ? "Protect panorama" : "Tower front relay",
+          r.inputs == null
+            ? "Input count unavailable"
+            : num(r.inputs) +
+                " input" +
+                (r.inputs === 1 ? "" : "s") +
+                " · " +
+                num(r.readers) +
+                " reader" +
+                (r.readers === 1 ? "" : "s"),
+          pill(r.front || "Unknown", r.front ? "neutral" : "warn"),
+        ) +
+        route("port", "Physical AI Port", "Front camera · ONVIF", yes(r.port, "Linked", "Unlinked")) +
+        route("camera", "HomeKit", "Scrypted · Panorama", yes(r.scrypted, "Linked", "Idle")) +
+        route(
+          "screen",
+          "Office Nest Hub",
+          r.displays == null
+            ? "Relay unavailable"
+            : num(r.displays) + " relay viewer" + (r.displays === 1 ? "" : "s"),
+          pill(r.nest || "Unknown", r.nest ? "neutral" : "warn"),
+        ) +
+        route(
+          "face",
+          "Faces &amp; plates",
+          "Keystone · Local inference",
+          pill(gpuStatus(), gpuStatus() === "A4000" ? "" : "neutral"),
+        ) +
+        "</div></section>"
+      );
+    }
+    const dollars = (amount) =>
+      !Number.isFinite(amount)
+        ? "—"
+        : amount > 0 && amount < 0.0001
+          ? "<$0.0001"
+          : "$" + amount.toFixed(amount < 1 && amount > 0 ? 4 : 2);
+    function usageStrip() {
+      const u = summary.live;
+      if (!u)
+        return '<section class="card full pad">Live caption usage unavailable. Refresh to retry.</section>';
+      const relay = !u.enabled
+        ? pill("Local only", "neutral")
+        : yes(u.online, "Mac linked", "Local fallback");
+      return (
+        '<section class="card full usage"><div class="usageTitle"><div class="flex"><h2>Outdoor captions</h2>' +
+        relay +
+        '</div><p class="sub">Luna via Codex CLI · ' +
+        esc(u.month) +
+        "</p></div>" +
+        "<div><b>" +
+        dollars(u.usd) +
+        '</b><p class="sub">API equivalent</p></div>' +
+        "<div><b>" +
+        num(u.luna) +
+        '</b><p class="sub">Luna captions</p></div>' +
+        "<div><b>" +
+        num(u.qwen + u.gemma) +
+        '</b><p class="sub">Local fallbacks</p></div>' +
+        link("system", "Usage details") +
+        (u.missing || u.failed
+          ? '<p class="sub full">' +
+            num(u.missing) +
+            " calls without usage data · " +
+            num(u.failed) +
+            " failed captions</p>"
+          : "") +
+        "</section>"
+      );
+    }
+    function usageDetails() {
+      const u = summary.live;
+      if (!u) return card("Outdoor captions", "Live usage unavailable");
+      const rows = Object.entries(u.by_camera)
+        .map(([cam, c]) =>
+          data(
+            esc(summary.cameras[cam]?.name || "Camera"),
+            num(c.luna) + " Luna · " + num(c.fallback) + " local · " + dollars(c.units / 1e9),
+          ),
+        )
+        .join("");
+      const labels = { luna: "Luna", qwen: "Qwen", gemma: "Gemma", failed: "Failed" };
+      const reasons = {
+        offline: "relay offline",
+        timeout: "timeout",
+        busy: "relay busy",
+        quota: "quota limit",
+        cooldown: "cooldown",
+        invalid: "invalid response",
+        cli: "CLI error",
+        unavailable: "unavailable",
+      };
+      const last = u.latest;
+      return (
+        card(
+          "Luna usage · " + esc(u.month),
+          '<p class="info">Estimated API equivalent in USD · Pacific time</p><div class="stats"><div><div class="value">' +
+            dollars(u.usd) +
+            '</div><p class="sub">Month to date</p></div><div><div class="value">' +
+            dollars(u.today_usd) +
+            '</div><p class="sub">Today</p></div></div>' +
+            data("Input tokens", num(u.input)) +
+            data("Cached reads / writes", num(u.cached) + " / " + num(u.writes)) +
+            data("Output tokens", num(u.output)) +
+            data("Calls with usage", num(u.metered)) +
+            data("Calls missing usage", num(u.missing)) +
+            '<hr><p class="info">These captions use Codex quota. The estimate prices reported CLI tokens, including Codex instructions, at standard Luna API rates. It excludes unreported usage and the historical backfill. No API key is used.</p><p class="info">Per million tokens · $0.10 input, $0.01 cached, $0.125 cache writes, $0.50 output.</p>',
+        ) +
+        card(
+          "Outdoor routing",
+          data(
+            "Mac relay",
+            !u.enabled ? pill("Disabled", "neutral") : yes(u.online, "Linked", "Offline"),
+          ) +
+            data("Luna captions", num(u.luna)) +
+            data("Qwen fallbacks", num(u.qwen)) +
+            data("Gemma fallbacks", num(u.gemma)) +
+            data("Failed captions", num(u.failed)) +
+            (last
+              ? data("Latest result", esc(labels[last.route]) + " · " + when(last.ms, true)) +
+                (last.reason !== "ok"
+                  ? data("Fallback reason", esc(reasons[last.reason] || last.reason))
+                  : "")
+              : "") +
+            "<hr><h3>By camera</h3>" +
+            (rows || '<p class="info">Waiting for the first outdoor caption this month.</p>') +
+            '<p class="info">Counts cover caption generation. Protect callback acceptance is tracked separately under Events.</p>',
+        )
+      );
+    }
+
+    function overview() {
+      const { archive: a, luna: l, cameras } = summary;
+      const rows = Object.entries(cameras)
+        .map(([id, c]) => {
+          const n = c.hourly.reduce((a, b) => a + b, 0),
+            max = Math.max(...c.hourly, 1);
+          return (
+            '<a href="#events?camera=' +
+            id +
+            '" class="row activity"><span class="name">' +
+            mark(c.name === "Doorbell" ? "bell" : "camera") +
+            esc(c.name) +
+            '</span><span class="bar" aria-hidden="true">' +
+            c.hourly
+              .map(
+                (k, i) =>
+                  '<i title="' +
+                  when(summary.timestamp - (24 - i) * 3600000, true) +
+                  " · " +
+                  k +
+                  ' captions" ' +
+                  (k
+                    ? 'class="used" style="height:' + Math.max(5, Math.round((26 * k) / max)) + 'px"'
+                    : "") +
+                  "></i>",
+              )
+              .join("") +
+            '</span><strong class="col">' +
+            num(n) +
+            '</strong><span class="sub col" title="' +
+            when(c.latest, true) +
+            '">' +
+            ago(c.latest) +
+            "</span></a>"
+          );
+        })
+        .join("");
+      return (
+        '<div class="grid">' +
+        hero() +
+        routes() +
+        usageStrip() +
+        '<section class="card"><div class="cardhead"><h2>Camera activity</h2>' +
+        link("events", "All events") +
+        '</div><div class="rowhead activity"><span>Last 24 hours</span><span>Captions by hour</span><span class="col">Total</span><span class="col">Latest</span></div>' +
+        rows +
+        '<p class="sub" style="padding:13px 23px;border-top:1px solid var(--line)">Keystone captions only. Crossing alerts and motion are recorded separately in Protect.</p></section>' +
+        '<section class="card pad archivebox"><div><div class="between flex"><h2>Local recognition</h2>' +
+        link("recognition", "Review") +
+        '</div><p class="sub">Historical events with a detection</p><div class="stats">' +
+        metric(a?.faces, "With faces") +
+        metric(a?.plates, "With plates") +
+        "</div>" +
+        data("Frames scanned", num(a?.frames)) +
+        data("Incomplete events", num(a?.incomplete)) +
+        '</div><hr><div><div class="flex between"><h2>Luna history</h2>' +
+        link("events?source=luna", "Browse") +
+        '</div><div class="stats">' +
+        metric(l?.saved, "Saved captions") +
+        metric(l?.waiting, "Waiting") +
+        '</div><p class="sub">One-time outdoor import through Dec 18, 2026 at 7:41 AM Pacific. Live usage is tracked separately.</p></div></section></div>'
+      );
+    }
+    function system() {
+      const r = summary.routes,
+        w = status.worker,
+        v = status.vision,
+        l = summary.luna;
+      return (
+        '<div class="grid">' +
+        usageDetails() +
+        card(
+          "Front camera signal path",
+          '<p class="info">The cropped view feeds line crossing. Protect records the full panorama separately.</p><hr>' +
+            data("Reolink Duo 3", "Panorama · 7680 × 2160") +
+            data("Cropped video", esc(r.front || "Unknown") + " · 20 fps") +
+            data("Tower relay", "MediaMTX → ONVIF") +
+            data("Panorama via Protect", yes(r.fromProtect, "Shared", "Check source")) +
+            data("Scrypted · H.264", yes(r.scrypted, "Connected", "Idle")) +
+            data("AI Port connection", yes(r.port, "Linked", "Unlinked")) +
+            data(
+              "Protect recording",
+              sample?.sample
+                ? when(sample.sample) +
+                    " · " +
+                    num(sample.unique) +
+                    " / " +
+                    num(sample.frames) +
+                    " distinct"
+                : "No sample",
+            ) +
+            '<p class="info">While Overview is visible, Tower compares 12 seconds of recorded video about every five minutes. A manual check may reuse the last 30 seconds of results. The clip starts 85 seconds before the check. If Protect cannot export the short window, Tower requests 30 seconds around it and checks the first 12 seconds. If neither exports, you may see a six-second relay preview. It cannot verify the recording. The three rates sample incoming traffic at the relays. The input count covers the Tower relay only. Protect records the panorama and supplies that relay.</p><hr><h3>Line crossing</h3><p class="info">Front Camera (Cropped) uses the physical AI Port. The G4 doorbell has its own native line. Check “Line” and “HA Line Crossing” in Protect Alarm Manager for the last trigger. Changing video alone cannot confirm a crossing.</p>' +
+            link("overview", "Check recording"),
+        ) +
+        card(
+          "Keystone service",
+          data("Protect controller", yes(status.control?.connected, "Connected")) +
+            data("Search connection", yes(status.search?.connected, "Connected")) +
+            data("Semantic index", yes(status.search?.semanticIndex?.ready)) +
+            data("Live queue", num(w?.liveQueued)) +
+            data("History queue", num(w?.retroactiveQueued)) +
+            data("Failed jobs", num(w?.failed)) +
+            '<hr><p class="info">Service counters reset when Keystone restarts. Archive results persist.</p>',
+        ) +
+        card(
+          "Processing &amp; privacy",
+          data("Outdoor events", summary.live?.enabled ? "Luna · Mac CLI" : "Local or unavailable") +
+            data("Indoor &amp; fallback", esc(v?.model || "Unknown") + " · Tower") +
+            data("Secondary fallback", "Gemma 4 12B · Tower") +
+            data("Search", "CLIP · Tower CPU") +
+            data("Faces &amp; plates", gpuStatus() + " · Tower and Protect") +
+            '<hr><p class="info">The doorbell, both front views and side floodlight can send up to three reduced frames per event to OpenAI via the Mac. Images can show people and vehicles. Indoor images, recognition, names and plate readings stay local. The recording check sends a silent preview of the front crop to this Mac over SSH. It reads a Protect export or the existing ONVIF relay. It never opens a direct camera connection.</p>',
+        ) +
+        card(
+          "Outdoor archive",
+          data("Offered to Luna", num(l?.total)) +
+            data("Captions saved", num(l?.saved)) +
+            data("Callbacks accepted", num(l?.delivered)) +
+            data("Waiting", num(l?.waiting)) +
+            '<p class="info">Protect controls which events it offers. An empty queue does not establish that every recording has a caption.</p>' +
+            link("events?source=luna", "Search captions"),
+        ) +
+        "</div>"
+      );
+    }
+    function recognition() {
+      const a = summary.archive,
+        f = status.faces,
+        p = status.lpr;
+      return (
+        '<div class="grid">' +
+        card(
+          "Historical scans",
+          '<p class="info">Doorbell and cropped front camera · Tower only</p><div class="stats">' +
+            metric(a?.faces, "Events with faces") +
+            metric(a?.plates, "Events with plates") +
+            "</div>" +
+            data("Events sampled", num(a?.total)) +
+            data("Frames scanned", num(a?.frames)) +
+            data("Incomplete events", num(a?.incomplete)) +
+            '<p class="info">Each event counts once per type. These results stay on Tower and may differ from the Protect gallery.</p>',
+        ) +
+        card(
+          "Since Keystone started",
+          data("Face model", yes(f?.ready)) +
+            data("Face events scanned", num(f?.eventsScanned)) +
+            data("Face matches", num(f?.facesMatched)) +
+            "<hr>" +
+            data("Local plate reader", yes(p?.ready && p?.reader === "local")) +
+            data("Plate frames scanned", num(p?.framesScanned)) +
+            data("Plate reads", num(p?.platesRecognized)),
+        ) +
+        '</div><div class="space"></div>' +
+        eventsForm(true)
+      );
+    }
+    function eventsForm(hits = false) {
+      const p = params(),
+        source = hits ? "hits" : p.get("source") === "luna" ? "luna" : "activity";
+      const choices = Object.entries(summary.cameras).filter(
+        ([k, c]) => source === "activity" || c.archive != null,
+      );
+      return (
+        '<section class="card">' +
+        (hits ? '<div class="cardhead"><h2>Historical detections</h2></div>' : "") +
+        '<form class="filters" id="filters">' +
+        (hits
+          ? '<select name="type" aria-label="Detection type"><option value="">All detections</option><option value="faces">Faces</option><option value="plates">Plates</option></select>'
+          : '<select name="source" aria-label="Event source"><option value="activity">Keystone activity</option><option value="luna">Luna history</option></select>') +
+        '<select name="camera" aria-label="Camera"><option value="">All cameras</option>' +
+        choices.map(([k, c]) => '<option value="' + k + '">' + esc(c.name) + "</option>").join("") +
+        "</select>" +
+        (hits
+          ? ""
+          : '<input name="q" type="search" maxlength="140" aria-label="Search captions" placeholder="Search captions…" value="' +
+            esc(p.get("q")) +
+            '"><button class="btn primary">Search</button>') +
+        '<a class="btn" href="#' +
+        (hits ? "recognition" : "events") +
+        '">Reset</a></form><div id="results" aria-live="polite" class="empty">Reading events…</div></section>'
+      );
+    }
+    async function loadEvents(hits) {
+      const form = $("#filters"),
+        p = params(),
+        id = ++requestId;
+      for (const el of form.querySelectorAll("select")) {
+        const val = p.get(el.name);
+        if ([...el.options].some((o) => o.value === val)) el.value = val;
+        el.onchange = () => form.requestSubmit();
+      }
+      form.onsubmit = (e) => {
+        e.preventDefault();
+        const v = new URLSearchParams(new FormData(form));
+        if (v.get("source") === "luna" && !summary.cameras[v.get("camera")]?.archive)
+          v.delete("camera");
+        const next = "#" + page() + "?" + v;
+        if (location.hash === next) render();
+        else location.hash = next;
+      };
+      const query = new URLSearchParams(new FormData(form)),
+        offset = Math.min(10000000, Math.max(0, parseInt(p.get("offset"), 10) || 0));
+      if (hits) query.set("source", "hits");
+      query.set("offset", offset);
+      const root = $("#results");
+      try {
+        const { rows, total } = await read("/home/events?" + query);
+        if (id !== requestId || !root.isConnected) return;
+        if (!rows.length) {
+          root.textContent = hits
+            ? "No matching detections in the local archive."
+            : "No matching captions. Try another camera or source.";
+          return;
+        }
+        const step = (label, n, disabled) => {
+          let q = new URLSearchParams(p);
+          q.set("offset", n);
+          return disabled
+            ? '<button disabled class="btn">' + label + "</button>"
+            : '<a class="btn" href="#' + page() + "?" + esc(q) + '">' + label + "</a>";
+        };
+        root.className = "";
+        root.innerHTML =
+          rows
+            .map(
+              (r) =>
+                '<div class="results"><div><h3>' +
+                esc(summary.cameras[r.cam]?.name || "Camera") +
+                "</h3><time>" +
+                when(r.ms, true) +
+                "</time></div><p>" +
+                (hits
+                  ? [
+                      r.faces ? num(r.faces) + " face" + (r.faces === 1 ? "" : "s") : "",
+                      r.plates ? "Plate detected" : "",
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")
+                  : esc(r.caption || "No description")) +
+                '</p><div class="right">' +
+                (hits
+                  ? pill("Local", "neutral")
+                  : r.delivered
+                    ? pill("Accepted")
+                    : pill("Saved", "neutral")) +
+                "</div></div>",
+            )
+            .join("") +
+          '<div class="pager flex between">' +
+          step("Previous", offset - 20, offset === 0) +
+          '<span class="sub">' +
+          num(offset + 1) +
+          "–" +
+          num(offset + rows.length) +
+          " of " +
+          num(total) +
+          "</span>" +
+          step("Next", offset + 20, offset + 20 >= total) +
+          "</div>";
+      } catch {
+        if (root.isConnected)
+          root.innerHTML =
+            'Could not read events. <button class="btn inline" id="retry">Retry</button>';
+        if ($("#retry")) $("#retry").onclick = () => loadEvents(hits);
+      }
+    }
+    const cameraNames = { home: "G6 Instant", travel: "G3 Instant" };
+    const duration = (ms) => {
+      const minutes = Math.max(0, Math.round(ms / 60000));
+      return Math.floor(minutes / 60) + "h " + String(minutes % 60).padStart(2, "0") + "m";
+    };
+    const localTime = (ms) =>
+      new Date(ms).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+    const dayLabel = (ms) =>
+      new Date(ms).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+    const nightArt =
+      '<svg class="moon" aria-hidden="true" viewBox="0 0 240 180" fill="none"><g stroke="#c6e2ff" opacity=".25"><circle cx="126" cy="90" r="78" stroke-dasharray="2 6"/><circle cx="126" cy="90" r="61"/></g><path d="M140 42a49 49 0 1 0 33 66 48 48 0 0 1-33-66" fill="#e0efff"/><g fill="#85caff"><path id="spark" d="M167 52l3 10 10 3-10 3-3 10-3-10-10-3 10-3z"/><path d="M61 28l2 7 7 2-7 2-2 7-2-7-7-2 7-2zM194 122l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/><circle cx="140" cy="80" r="2"/><circle cx="44" cy="119" r="2"/><circle cx="204" cy="39" r="2"/><circle cx="83" cy="154" r="2.5"/></g></svg>';
+    let sleepState = null,
+      sleepHistory = null,
+      sleepFetch = 0,
+      sleepBusy = false,
+      sleepFeedback = "",
+      sleepPreview = null,
+      historyStamp = 0,
+      historyPending = false;
+    function elapsed() {
+      const s = sleepState;
+      if (!s?.start || !["active", "paused"].includes(s.status)) return "";
+      if (s.status === "paused" && !s.end) return "Paused";
+      const secs = Math.max(
+        0,
+        Math.floor(((s.status === "paused" ? s.end : Date.now()) - s.start) / 1000),
+      );
+      return [Math.floor(secs / 3600), Math.floor(secs / 60) % 60, secs % 60]
+        .map((n) => String(n).padStart(2, "0"))
+        .join(":");
+    }
+    function sleepHistoryCard() {
+      if (!sleepHistory)
+        return (
+          '<section class="card pad full"><h2>Recent sleep</h2><p class="info">' +
+          (historyPending
+            ? "Reading the Huckleberry calendar…"
+            : "Calendar unavailable. Use Refresh to retry.") +
+          "</p></section>"
+        );
+      const now = historyStamp,
+        day = 86400000,
+        cut = now - day,
+        spans = sleepHistory.sleeps;
+      let total = 0,
+        until = cut;
+      const bars = [...spans]
+        .reverse()
+        .map(([a, b]) => {
+          const start = Math.max(a, until),
+            end = Math.min(b, now);
+          if (end <= start) return "";
+          until = end;
+          total += end - start;
+          return (
+            '<i style="left:' +
+            (100 * (start - cut)) / day +
+            "%;width:" +
+            (100 * (end - start)) / day +
+            '%" title="' +
+            esc(localTime(a) + " – " + localTime(b)) +
+            '"></i>'
+          );
+        })
+        .join("");
+      const list = spans
+        .map(
+          ([a, b]) =>
+            '<div class="row nap"><div class="name">' +
+            mark("clock") +
+            "<span>" +
+            dayLabel(a) +
+            '</span></div><span class="sub">' +
+            localTime(a) +
+            " – " +
+            localTime(b) +
+            (dayLabel(a) !== dayLabel(b) ? " · next day" : "") +
+            "</span><strong>" +
+            duration(b - a) +
+            "</strong></div>",
+        )
+        .join("");
+      return (
+        '<section class="card full"><div class="cardhead"><h2>Recent sleep</h2><span class="sub">Huckleberry · Last 48 hours</span></div><div class="sleepchart"><b>' +
+        duration(total) +
+        '</b><span class="sub"> saved in the past 24 hours</span><div class="track" aria-hidden="true">' +
+        bars +
+        '</div><div class="flex between sub">' +
+        [0, 6, 12, 18, 24]
+          .map((h) => "<span>" + (h === 24 ? "Now" : localTime(cut + h * 3600000)) + "</span>")
+          .join("") +
+        "</div></div>" +
+        (list || '<p class="empty">No completed sleeps in the last 48 hours.</p>') +
+        "</section>"
+      );
+    }
+    function sleepView() {
+      const s = sleepState;
+      if (!s) return '<section class="card empty">Checking Crib Watch on Tower…</section>';
+      if (s.error)
+        return '<section class="card empty">Crib Watch is unavailable. The dashboard cannot check the timer or change cameras. <button class="btn inline" id="retrySleep">Retry</button></section>';
+      const selected = s.source,
+        target = selected === "home" ? "travel" : "home",
+        active = s.status === "active",
+        paused = s.status === "paused",
+        unknown = s.status === "unavailable";
+      const labels = { asleep: "Asleep", awake: "Awake", empty: "Crib empty", unsure: "Uncertain" };
+      const stale = !s.observed || Date.now() - s.observed > 1000 * (s.interval * 2 + 30);
+      const available = s.availability[target] === true;
+      const locked = s.tracking || s.pending || s.streak || s.owned || !s.live || s.status !== "none";
+      const disable = locked || !available || sleepBusy || s.switching;
+      const title = unknown
+        ? "Timer unavailable"
+        : active
+          ? "Sleep in progress"
+          : paused
+            ? "Sleep paused"
+            : s.streak
+              ? "Confirming sleep"
+              : "Timer idle";
+      const subtitle =
+        active || paused
+          ? s.start
+            ? "Started " + when(s.start, true)
+            : "Start time unavailable"
+          : unknown
+            ? "Huckleberry did not respond."
+            : s.streak
+              ? num(s.streak) + " of " + num(s.required) + " sleep checks"
+              : "Waiting for " + num(s.required) + " consecutive sleep checks.";
+      const timerText = elapsed();
+      const hero =
+        '<section class="card night">' +
+        nightArt +
+        '<div class="nightbody"><div class="label">Huckleberry sleep timer</div><h2>' +
+        title +
+        "</h2>" +
+        (timerText ? '<div id="elapsed">' + timerText + "</div>" : "") +
+        "<p>" +
+        subtitle +
+        '</p></div><div class="nightbottom flex between"><div><strong>' +
+        cameraNames[selected] +
+        '</strong><div class="sub">' +
+        (s.observed ? "Checked " + when(s.observed) : "Waiting for the first check") +
+        "</div></div>" +
+        pill(
+          stale ? "No recent check" : labels[s.label] || "Uncertain",
+          stale || s.label === "unsure" ? "warn" : "neutral",
+        ) +
+        "</div></section>";
+      const option = (k) =>
+        '<div class="route">' +
+        mark("camera") +
+        '<div style="flex:1"><b>' +
+        cameraNames[k] +
+        '</b><div class="sub">' +
+        (k === "home" ? "Home" : "Travel") +
+        " · " +
+        (s.availability[k] === true
+          ? "Online"
+          : s.availability[k] === false
+            ? "Offline"
+            : "Unavailable") +
+        "</div></div>" +
+        (selected === k ? pill("Selected", s.availability[k] ? "" : "warn") : "") +
+        "</div>";
+      const mode = s.hold_home ? "Manual" : locked ? "Auto · Waiting" : "Automatic";
+      const minutes = Math.max(1, Math.ceil((s.home_after - Date.now()) / 60000));
+      const autoHelp = () => {
+        if (s.travel_signal === "unknown")
+          return "Waiting for Protect to confirm the G3 connection. Keeping the current camera.";
+        if (s.hold_home)
+          return (
+            "G6 selected manually. Automatic switching resumes after the G3 is offline for " +
+            s.delay_minutes +
+            " minutes."
+          );
+        if (selected === "home")
+          return s.travel_signal === "online"
+            ? "The G3 is online. Crib Watch will switch after verifying its picture."
+            : "Plug in the G3 for travel. After " +
+                s.delay_minutes +
+                " minutes offline, tracking returns to the G6.";
+        if (s.travel_signal === "waiting")
+          return (
+            "G3 disconnected. Checking the G6 in about " +
+            minutes +
+            (minutes === 1 ? " minute" : " minutes") +
+            " unless the G3 reconnects."
+          );
+        if (s.travel_signal === "offline")
+          return "G3 offline. Waiting for a working G6 picture before switching home.";
+        return (
+          "The G3 takes priority while online. Unplug it for " +
+          s.delay_minutes +
+          " minutes to return to the G6."
+        );
+      };
+      const help =
+        sleepBusy || s.switching
+          ? "Checking the camera and timer…"
+          : locked
+            ? unknown
+              ? "Wait for Huckleberry to reconnect."
+              : s.streak
+                ? "Wait for sleep confirmation to finish."
+                : "Switching is available when the timer and logger are idle."
+            : s.automatic
+              ? autoHelp()
+              : !available
+                ? "Connect the " + cameraNames[target] + " to Protect, then check again."
+                : "Only the selected camera can drive the sleep timer.";
+      const action =
+        sleepPreview === target && !disable
+          ? '<div class="confirmSwitch"><p>Switch sleep tracking to ' +
+            cameraNames[target] +
+            "? " +
+            (target === "travel"
+              ? "Travel checks will not control the home Hatch."
+              : s.automatic
+                ? "Automatic switching will resume after the G3 is offline for " +
+                  s.delay_minutes +
+                  " minutes."
+                : "Home camera checks will resume.") +
+            '</p><div class="flex"><button id="applyCamera" class="btn primary">Confirm switch</button><button class="btn" id="cancelCamera">Cancel</button></div></div>'
+          : '<div class="flex"><button id="pickCamera" class="btn primary" ' +
+            (disable ? "disabled" : "") +
+            ">Use " +
+            cameraNames[target] +
+            "</button>" +
+            (!available
+              ? '<button id="retrySleep" class="btn" ' +
+                (sleepBusy ? "disabled" : "") +
+                ">Check again</button>"
+              : "") +
+            "</div>";
+      return (
+        '<div class="grid sleepGrid">' +
+        hero +
+        '<section class="card pad"><div class="flex between"><h2>Crib camera</h2>' +
+        (s.automatic ? pill(mode, s.hold_home || locked ? "warn" : "neutral") : "") +
+        "</div>" +
+        option("home") +
+        option("travel") +
+        '<p class="sub" style="margin:4px 0 12px">' +
+        help +
+        "</p>" +
+        action +
+        "</section>" +
+        '<div class="full" role="status" ' +
+        (sleepFeedback ? "" : "hidden") +
+        '><div class="notice ' +
+        (sleepFeedback.startsWith("Switched") ? "success" : "warn") +
+        '">' +
+        esc(sleepFeedback) +
+        "</div></div>" +
+        '<section class="card full sleepInfo"><div><h3>Crib Watch on Tower</h3><p class="sub">One logger · Checks every ' +
+        num(s.interval / 60) +
+        " minutes and on motion or cries during sleep</p></div>" +
+        pill(s.live ? "Live" : "Simulation", s.live ? "" : "neutral") +
+        "<div><strong>" +
+        num(s.pending) +
+        '</strong><span class="sub"> pending</span></div><div><strong>' +
+        num(s.reviews) +
+        '</strong><span class="sub"> to review</span></div></section>' +
+        sleepHistoryCard() +
+        '<p class="sub full">Video analysis stays on Tower. Only sleep records sync through the existing Huckleberry integration. Crib Watch is for sleep logging and can miss activity.</p></div>'
+      );
+    }
+    function paintSleep() {
+      if (page() !== "sleep") return;
+      $("#body").innerHTML = sleepView();
+      if ($("#retrySleep"))
+        $("#retrySleep").onclick = () => {
+          sleepFeedback = "";
+          loadSleep(true);
+        };
+      if ($("#pickCamera"))
+        $("#pickCamera").onclick = () => {
+          sleepPreview = sleepState.source === "home" ? "travel" : "home";
+          sleepFeedback = "";
+          paintSleep();
+          $("#cancelCamera")?.focus();
+        };
+      if ($("#cancelCamera"))
+        $("#cancelCamera").onclick = () => {
+          sleepPreview = null;
+          paintSleep();
+          $("#pickCamera")?.focus();
+        };
+      if ($("#applyCamera")) $("#applyCamera").onclick = changeCamera;
+    }
+    async function changeCamera() {
+      if (sleepBusy || !sleepPreview) return;
+      const target = sleepPreview,
+        from = sleepState.source;
+      sleepBusy = true;
+      sleepPreview = null;
+      sleepFeedback = "";
+      sleepFetch++;
+      paintSleep();
+      let result = "uncertain";
+      try {
+        const response = await fetch("/home/sleep/camera", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-Keystone-Action": "select-camera" },
+          body: JSON.stringify({ target, from }),
+          signal: AbortSignal.timeout(53000),
+        });
+        result = (await response.json()).result;
+      } catch {}
+      const messages = {
+        ok: "Switched to " + cameraNames[target] + ".",
+        offline: "Camera offline. The previous camera is still selected.",
+        picture: "No valid picture. The previous camera is still selected.",
+        timer: "Huckleberry has an open timer. Finish it before switching.",
+        busy: "Crib Watch is tracking a sleep. Try again when idle.",
+        changed: "The selection changed. Check the current camera.",
+        expired: "The switch request expired. Please retry.",
+        pending: "Another switch is already in progress.",
+        storage: "Could not save the camera selection.",
+        unavailable: "The camera or timer did not respond. Try again.",
+      };
+      sleepFeedback =
+        messages[result] || "Could not confirm the switch. Check the selected camera before retrying.";
+      sleepBusy = false;
+      if (page() === "sleep") await loadSleep(true);
+    }
+    async function loadSleep(force = false) {
+      if (page() !== "sleep" || sleepBusy) return;
+      const version = ++sleepFetch;
+      if (!historyPending && (force || Date.now() - historyStamp > 300000)) {
+        historyPending = true;
+        read("/home/sleep/history", 40000)
+          .then((h) => {
+            sleepHistory = h;
+            historyStamp = Date.now();
+          })
+          .catch(() => {
+            sleepHistory = null;
+            historyStamp = 0;
+          })
+          .finally(() => {
+            historyPending = false;
+            if (!sleepPreview && !sleepBusy) paintSleep();
+          });
+      }
+      try {
+        const state = await read("/home/sleep", 14000);
+        if (version !== sleepFetch) return;
+        if (sleepState?.source !== state.source && !force) sleepFeedback = "";
+        sleepState = state;
+      } catch {
+        if (version !== sleepFetch) return;
+        sleepState = { error: true };
+        sleepPreview = null;
+      }
+      paintSleep();
+    }
+    setInterval(() => {
+      if (page() !== "sleep") return;
+      const t = $("#elapsed");
+      if (t) t.textContent = elapsed();
+    }, 1000);
+    setInterval(() => {
+      if (page() === "sleep" && !document.hidden && !sleepPreview && !sleepBusy) loadSleep();
+    }, 20000);
+
+    function render() {
+      const k = Object.hasOwn(names, page()) ? page() : "overview";
+      document.title = "Keystone · " + names[k];
+      $("#heading").textContent = names[k];
+      document.querySelectorAll("nav a").forEach((el) => {
+        let a = el.hash === "#" + k;
+        el.classList.toggle("active", a);
+        if (a) el.setAttribute("aria-current", "page");
+        else el.removeAttribute("aria-current");
+      });
+      if (k === "sleep") {
+        paintSleep();
+        if (!sleepBusy && !sleepPreview) loadSleep();
+        return;
+      }
+      sleepPreview = null;
+      if (!summary || !status) return;
+      $("#body").innerHTML = { overview, events: eventsForm, system, recognition }[k]();
+      if ($("#probe")) $("#probe").onclick = () => probe(true);
+      if ($("#filters")) loadEvents(k === "recognition");
+    }
+    async function probe(fresh = false) {
+      if (sampling || (!fresh && $("#frontSample")?.paused === false)) return;
+      sampling = true;
+      const previous = sample;
+      if (page() === "overview") render();
+      try {
+        sample = await read("/home/recording" + (fresh ? "?fresh=1" : ""), 55000);
+      } catch {
+        sample = { state: "unknown", checked: Date.now() };
+      } finally {
+        if (
+          !sample?.clip &&
+          !sample?.frames &&
+          previous?.clip &&
+          !previous.relayAt &&
+          Date.now() - previous.sample < 900000
+        ) {
+          sample = { ...previous, checked: Date.now(), older: true };
+        }
+        sampling = false;
+        if (["overview", "system"].includes(page())) render();
+      }
+    }
+    async function refresh(manual = false) {
+      if (refreshing) return;
+      refreshing = true;
+      $("#refresh").disabled = true;
+      try {
+        const [m, s] = await Promise.all([read("/home/summary"), read("/api/status", 30000)]);
+        summary = m;
+        status = s;
+        connected = !!s.control?.connected;
+        $("#connected").textContent = connected ? "Protect linked" : "Protect offline";
+        $("#connected").className = "pill " + (connected ? "" : "warn");
+        $("#clock").textContent = "Updated " + when(m.timestamp);
+        $("#error").hidden = true;
+        if (page() !== "sleep" && (manual || (!$("#filters") && $("#frontSample")?.paused !== false)))
+          render();
+        if (page() === "overview" && (!sample || Date.now() - (sample.checked || 0) > 300000)) probe();
+      } catch {
+        $("#connected").textContent = "Unavailable";
+        $("#connected").className = "pill warn";
+        $("#error").hidden = false;
+        $("#error").textContent =
+          "Could not refresh from Tower. " +
+          (summary ? "Showing the last successful update. " : "") +
+          "Use Refresh to retry.";
+        if (summary && page() === "overview") render();
+        if (!summary && page() !== "sleep")
+          $("#body").innerHTML = '<div class="card empty">Waiting for Tower</div>';
+      } finally {
+        refreshing = false;
+        $("#refresh").disabled = false;
+      }
+    }
+    $("#refresh").onclick = () => {
+      if (page() === "sleep") {
+        sleepPreview = null;
+        historyStamp = 0;
+        loadSleep(true);
+      }
+      refresh(true);
+    };
+    window.addEventListener("hashchange", () => {
+      window.scrollTo(0, 0);
+      render();
+      if (page() === "overview" && (!sample || Date.now() - (sample.checked || 0) > 300000)) probe();
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) {
+        refresh();
+        if (page() === "sleep" && !sleepPreview) loadSleep();
+      }
+    });
+    setInterval(() => {
+      if (!document.hidden) refresh();
+    }, 45000);
+    render();
+    refresh();
+  </script>
+</html>

@@ -1,0 +1,74 @@
+name: keystone
+services:
+  keystone:
+    build: ./keystone
+    image: local/keystone-routed:0.1.15-6-cuda
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["0"]
+              capabilities: [gpu]
+    container_name: keystone
+    restart: unless-stopped
+    stop_grace_period: 60s
+    mem_limit: 8g
+    cpus: 4
+    volumes:
+      - /mnt/cache/appdata/keystone:/data
+    networks:
+      br0:
+        ipv4_address: 192.0.2.3
+        gw_priority: 1
+      ollama: {}
+    environment:
+      NVIDIA_DRIVER_CAPABILITIES: compute,utility,video
+      KEYSTONE_ACCEL_PROVIDER: cuda
+      # Leave room for the two Ollama models on the shared A4000.
+      KEYSTONE_ACCEL_CPU_MODELS: clip:vision,clip:text
+      KEYSTONE_CONTROLLER_HOST: "192.0.2.1"
+      KEYSTONE_DEVICE_ADVERTISE_IP: "192.0.2.3"
+      KEYSTONE_VISION_PROVIDER: ollama
+      KEYSTONE_VISION_BASE_URL: http://198.51.100.1:11434
+      KEYSTONE_VISION_MODEL: qwen3.5:9b
+      KEYSTONE_VISION_KEEP_ALIVE: 5m
+      KEYSTONE_EMBEDDINGS_ENABLED: "true"
+      # Live outdoor captions use a Mac CLI relay. The historical cutoff is independent.
+      LUNA_LIVE: "${LUNA_LIVE:-0}"
+      OUTDOOR_CAMERA_IDS: "000000000000000000000003,000000000000000000000004,000000000000000000000001,000000000000000000000002"
+      LUNA_BACKFILL: "${LUNA_BACKFILL:-0}"
+      HISTORY_THROUGH_MS: "1750000000000"
+      KEYSTONE_EMBEDDINGS_RETROACTIVE: "${BACKFILL:-false}"
+      KEYSTONE_EMBEDDINGS_RETROACTIVE_BATCH_DELAY_MS: "200"
+      KEYSTONE_LPR_ENABLED: "true"
+      KEYSTONE_LPR_NATIVE_PROTECT: "true"
+      KEYSTONE_LPR_READER: local
+      KEYSTONE_LPR_DETECTOR: yolox_s
+      KEYSTONE_LPR_PLATE_FORMATS: us
+      # YuNet and SFace are preloaded under /data/state/models/face.
+      # The detector and recognizer must be set in /data/config.yaml.
+      KEYSTONE_FACES_ENABLED: "true"
+      KEYSTONE_FACES_AUTO_DOWNLOAD: "false"
+      KEYSTONE_FACES_NATIVE_PROTECT: "true"
+      KEYSTONE_FACES_PROPAGATE: "false"
+      KEYSTONE_ENHANCE_ENABLED: "false"
+      KEYSTONE_STT_ENABLED: "false"
+      KEYSTONE_AIPORT_ENABLED: "false"
+      KEYSTONE_WEB_BIND_HOST: "127.0.0.1"
+    logging:
+      options:
+        max-size: 10m
+        max-file: "3"
+
+networks:
+  br0:
+    external: true
+  # Tower's ipvlan network isolates containers from the host. Reach host
+  # Ollama on a private Docker bridge without changing its listeners.
+  ollama:
+    internal: true
+    ipam:
+      config:
+        - subnet: 198.51.100.0/29
+          gateway: 198.51.100.1
