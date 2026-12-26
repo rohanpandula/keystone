@@ -31,6 +31,7 @@ from keystone import aiport, aiport_flv, hw_probe
 from keystone.aiport import AiPortService, PairedCameraState
 from keystone.aiport_basic_motion import BasicMotionPolicy
 from keystone.aiport_detector import (
+    MOTION_GRID_SHAPE,
     Detection,
     MotionGate,
     SmartDetectTracker,
@@ -410,6 +411,34 @@ def test_tracker_clamps_small_stream_regression_when_wall_time_advances():
     assert moving["edgeType"] == "moving"
     assert moving["clockWall"] == 1_000_500
     assert moving["clockStream"] == enter["clockStream"] == 1000
+
+
+def test_motion_jpeg_draft_is_opt_in(tmp_path):
+    assert not Config().aiport.motion_jpeg_draft
+    path = tmp_path / "config.yaml"
+    path.write_text("aiport:\n  motion_jpeg_draft: true\n")
+    assert load_config(path, use_env=False).aiport.motion_jpeg_draft
+    path.write_text('aiport:\n  motion_jpeg_draft: "false"\n')
+    assert not load_config(path, use_env=False).aiport.motion_jpeg_draft
+    path.write_text("aiport:\n  motion_jpeg_draft: invalid\n")
+    with pytest.raises(ValueError, match="motion_jpeg_draft"):
+        load_config(path, use_env=False)
+
+
+def test_motion_jpeg_draft_keeps_grid_size_and_default_pixels():
+    rng = np.random.default_rng(42)
+    jpeg = _encode_jpeg(Image.fromarray(rng.integers(0, 256, (540, 960, 3), dtype=np.uint8)))
+    size = MOTION_GRID_SHAPE[::-1]
+    with Image.open(BytesIO(jpeg)) as image:
+        expected = image.resize(size, Image.Resampling.BILINEAR).convert("L")
+    standard = MotionGate()
+    fast = MotionGate(jpeg_draft=True)
+    for gate in (standard, fast):
+        assert gate.has_motion(jpeg)
+        assert not gate.has_motion(jpeg)
+        assert gate._prev.shape == MOTION_GRID_SHAPE
+    np.testing.assert_array_equal(standard._prev, expected)
+    assert not np.array_equal(fast._prev, standard._prev)
 
 
 def test_motion_gate_and_smart_detect_tracker_lifecycle():
@@ -6707,6 +6736,31 @@ async def test_flv_sink_close_backoff_and_diagnostics(monkeypatch, caplog, close
         assert sink.writer is None and sink.reader is None and not sink.initialized
         assert sink.initialized_mono == 0.0 and sink.last_write_mono == 0.0 and sink.session_bytes_sent == 0
         now = sink.next_connect_mono
+
+
+@pytest.mark.parametrize("remove", [False, True])
+@pytest.mark.parametrize("abort_error", [False, True])
+async def test_dropped_or_removed_sink_releases_buffered_writes(remove, abort_error):
+    relay = aiport_flv.FlvStreamRelay(
+        ffmpeg_path="ffmpeg", device_id="CAM", rtsp_url="rtsp://192.0.2.10/stream",
+        destination="tcp://192.0.2.20:7550", include_audio=False,
+    )
+    sink = relay._sinks["video1"]
+    writer = Mock(spec=asyncio.StreamWriter)
+    writer.is_closing.return_value = False
+    writer.transport = Mock()
+    if abort_error:
+        writer.transport.abort.side_effect = ConnectionResetError
+    writer.transport.get_write_buffer_size.return_value = aiport_flv.MAX_SINK_WRITE_BUFFER + 1
+    sink.writer = writer
+    if remove:
+        relay.remove_channel("video1")
+    else:
+        assert not relay._write_to_sink(sink, b"video")
+    writer.transport.abort.assert_called_once()
+    if abort_error:
+        writer.close.assert_called()
+    assert sink.writer is None
 
 
 async def test_stalled_protect_sink_does_not_delay_local_subscribers(monkeypatch):
