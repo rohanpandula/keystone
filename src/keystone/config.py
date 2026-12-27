@@ -141,6 +141,7 @@ class ControllerConfig:
     trusted_peers: list[str] = field(default_factory=list)
     api_key: str = field(default="", repr=False)  # Optional Protect integration API key for camera names
     api_fingerprint: str = ""  # UniFi OS HTTPS (443) can use a different cert from Protect
+    media_max_bytes: int = 256 * 1024 * 1024
 
 
 @dataclass
@@ -536,6 +537,8 @@ MIN_ANALYZE_WIDTH = 320
 DEFAULT_AUDIO_VAD_MIN_DBFS = -45.0
 DEFAULT_AUDIO_VAD_YAMNET_THRESHOLD = 0.20
 DEFAULT_AUDIO_ALARMS_MIN_DBFS = -42.0
+DEFAULT_TRANSCODE_BITRATE_KBPS = 8000
+DEFAULT_TRANSCODE_MAXRATE_KBPS = 12000
 
 
 @dataclass(frozen=True)
@@ -563,7 +566,7 @@ class OnvifMotionSource:
 class AiPortConfig:
     enabled: bool = False
     hostname: str = f"{DEFAULT_HOSTNAME}-aiport"
-    model: str = "UP AI PORT X"  # Supports up to 10x 1080p ONVIF cameras (3.0 capacity pts)
+    model: str = "UP AI PORT X"  # Protect allows 3.0 points for this profile.
     sysid: str = "0xa5f5"
     firmware_version: str = "5.0.0"
     mac: str = ""  # Auto-generated and persisted under <state_dir>/aiport if blank
@@ -659,6 +662,8 @@ class AiPortConfig:
     package_clip_min_margin: float = 0.02
     package_scan_interval_seconds: float = 2.0
     package_threads: int = 2
+    transcode_bitrate_kbps: int = DEFAULT_TRANSCODE_BITRATE_KBPS
+    transcode_maxrate_kbps: int = DEFAULT_TRANSCODE_MAXRATE_KBPS
 
 
 @dataclass
@@ -758,6 +763,8 @@ class Config:
 
     def validate_controller(self) -> None:
         """Normalize and validate controller.* settings."""
+        if type(self.controller.media_max_bytes) is not int or self.controller.media_max_bytes <= 0:
+            raise ValueError("controller.media_max_bytes must be a positive integer")
         profile = (self.controller.control_profile or "device-service").strip().lower()
         if profile not in CONTROL_PROFILES:
             raise ValueError(
@@ -981,6 +988,15 @@ class Config:
             self.aiport.substream_discovery = _as_bool(self.aiport.substream_discovery)
         if not isinstance(self.aiport.substream_discovery, bool):
             raise ValueError("aiport.substream_discovery must be a boolean")
+        for key in ("transcode_bitrate_kbps", "transcode_maxrate_kbps"):
+            value = getattr(self.aiport, key)
+            if isinstance(value, str) and value.strip().isdecimal():
+                value = int(value)
+            if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
+                raise ValueError(f"aiport.{key} must be a positive integer")
+            setattr(self.aiport, key, value)
+        if self.aiport.transcode_maxrate_kbps < self.aiport.transcode_bitrate_kbps:
+            raise ValueError("aiport.transcode_maxrate_kbps must be >= aiport.transcode_bitrate_kbps")
         self.validate_aiport_audio()
         self.validate_aiport_animals()
         self.validate_aiport_package()
@@ -1551,6 +1567,7 @@ def load_config(
         ("CONTROLLER_CONTROL_PORT", cfg.controller, "control_port", int),
         ("CONTROLLER_SEARCH_PORT", cfg.controller, "search_port", int),
         ("CONTROLLER_MEDIA_PORT", cfg.controller, "media_port", int),
+        ("CONTROLLER_MEDIA_MAX_BYTES", cfg.controller, "media_max_bytes", int),
         ("CONTROLLER_PROFILE", cfg.controller, "control_profile", str),
         ("CONTROLLER_FINGERPRINT", cfg.controller, "control_fingerprint", str),
         ("CONTROLLER_SEARCH_FINGERPRINT", cfg.controller, "search_fingerprint", str),
@@ -1615,6 +1632,8 @@ def load_config(
         ("AIPORT_AUDIO_ALARMS_MIN_DBFS", cfg.aiport, "audio_alarms_min_dbfs", float),
         ("AIPORT_FLV_AUDIO_HEADER_TIMEOUT", cfg.aiport, "flv_audio_header_timeout", float),
         ("AIPORT_SUBSTREAM_DISCOVERY", cfg.aiport, "substream_discovery", _as_bool),
+        ("AIPORT_TRANSCODE_BITRATE_KBPS", cfg.aiport, "transcode_bitrate_kbps", int),
+        ("AIPORT_TRANSCODE_MAXRATE_KBPS", cfg.aiport, "transcode_maxrate_kbps", int),
         ("AIPORT_ANIMAL_CLIP_VERIFY", cfg.aiport, "animal_clip_verify", _as_bool),
         ("AIPORT_ANIMAL_CLIP_MIN_MARGIN", cfg.aiport, "animal_clip_min_margin", float),
         ("AIPORT_ANIMAL_CLIP_TIMEOUT_SECONDS", cfg.aiport, "animal_clip_timeout_seconds", float),

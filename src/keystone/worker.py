@@ -334,6 +334,23 @@ class MediaFetchError(RuntimeError):
         self.status = status
 
 
+class MediaTooLargeError(RuntimeError):
+    def __init__(self, limit: int) -> None:
+        super().__init__(f"Protect media response exceeds {limit} bytes (controller.media_max_bytes)")
+
+
+async def _read_media_body(resp: aiohttp.ClientResponse, limit: int) -> bytes:
+    declared = resp.content_length
+    if declared is not None and declared > limit:
+        raise MediaTooLargeError(limit)
+    with BytesIO() as data:
+        async for chunk in resp.content.iter_chunked(64 * 1024):
+            if data.tell() + len(chunk) > limit:
+                raise MediaTooLargeError(limit)
+            data.write(chunk)
+        return data.getvalue()
+
+
 def _attr_value(raw: Any) -> str | None:
     """Pull a string label from a Protect attribute value ("red" or {"val": "red", ...})."""
     if isinstance(raw, str):
@@ -767,29 +784,25 @@ def _cosine_similarity(a: list[float], b: list[float]) -> float:
     """Compute cosine similarity between two equal-length vectors."""
     if not a or len(a) != len(b):
         return 0.0
-    dot = 0.0
-    na = 0.0
-    nb = 0.0
-    for x, y in zip(a, b, strict=True):
-        dot += x * y
-        na += x * x
-        nb += y * y
-    denom = math.sqrt(na * nb)
-    return (dot / denom) if denom > 0.0 else 0.0
+    return _max_embedding_similarity((a,), (b,))
 
 
 def _max_embedding_similarity(
     q_vecs: Sequence[list[float]], s_vecs: Sequence[list[float]]
 ) -> float:
     """Best pairwise cosine similarity between two multi-view embedding lists (-1.0 when empty)."""
+    if not q_vecs or not s_vecs:
+        return -1.0
+    # Each view participates in several pairs. Compute its squared length only once.
+    queries = [(v, math.sumprod(v, v)) for v in q_vecs if v]
+    sightings = [(v, math.sumprod(v, v)) for v in s_vecs if v]
     best = -1.0
-    for q in q_vecs:
-        if not q:
-            continue
-        for s in s_vecs:
-            if not s or len(q) != len(s):
+    for q, q_sq in queries:
+        for s, s_sq in sightings:
+            if len(q) != len(s):
                 continue
-            sim = _cosine_similarity(q, s)
+            denom = math.sqrt(q_sq * s_sq)
+            sim = math.sumprod(q, s) / denom if denom > 0.0 else 0.0
             if sim > best:
                 best = sim
     return best
@@ -3517,7 +3530,8 @@ class WorkerService:
                     url, headers=self._controller_headers(), allow_redirects=False
                 ) as resp:
                     if resp.status == 200:
-                        return await resp.read(), resp.headers
+                        data = await _read_media_body(resp, self.config.controller.media_max_bytes)
+                        return data, resp.headers
                     err = MediaFetchError(path, resp.status)
                     retryable = (
                         (is_video_export and resp.status == 404)
@@ -4269,7 +4283,9 @@ class WorkerService:
             try:
                 async with asyncio.timeout(min(_EXTRA_EXPORT_FETCH_TIMEOUT_S, remaining)):
                     mp4_bytes = await self._fetch_bytes(extended)
-            except (MediaFetchError, aiohttp.ClientError, TimeoutError):
+            except (MediaFetchError, MediaTooLargeError, aiohttp.ClientError, TimeoutError) as exc:
+                if isinstance(exc, MediaTooLargeError) and extended == media_url:
+                    raise
                 mp4_bytes = await self._fetch_bytes(media_url)
             else:
                 requested_start = early
